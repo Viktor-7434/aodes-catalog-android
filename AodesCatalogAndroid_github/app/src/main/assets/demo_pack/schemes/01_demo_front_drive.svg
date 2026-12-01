@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
+  <rect width="800" height="420" fill="#f8fafc" stroke="#94a3b8" stroke-width="4"/>
+  <text x="400" y="52" font-family="Arial, sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#0f172a">
+    СХЕМА-ЗАГЛУШКА: ПЕРЕДНИЙ ПРИВОД (DEMO)
+  </text>
+  <text x="400" y="80" font-family="Arial, sans-serif" font-size="13" text-anchor="middle" fill="#475569">
+    Удаляется автоматически после загрузки первого реального ZIP-пакета в режиме админа
+  </text>
+  <circle cx="220" cy="230" r="70" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+  <circle cx="220" cy="230" r="22" fill="#2563eb"/>
+  <text x="220" y="142" font-family="Arial" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Поз. 1 — Ступица</text>
+  <rect x="330" y="210" width="140" height="40" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="400" y="236" font-family="Arial" font-size="15" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Вал ШРУС</text>
+  <circle cx="580" cy="230" r="70" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+  <circle cx="580" cy="230" r="22" fill="#2563eb"/>
+  <text x="580" y="142" font-family="Arial" font-size="15" font-weight="bold" text-anchor="middle" fill="#0f172a">Поз. 2 — Подшипник</text>
+</svg>
