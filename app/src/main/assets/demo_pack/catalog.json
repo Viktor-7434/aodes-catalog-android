@@ -1,0 +1,36 @@
+{
+  "model": "DEMO-ЗАГЛУШКА (удалится после 1-го обновления)",
+  "is_demo_stub": true,
+  "nodes": [
+    {
+      "node_slug": "demo_front_drive",
+      "title": "Узел-заглушка: Передний привод (Demo)",
+      "scheme_image_url": null,
+      "local_scheme_path": "01_demo_front_drive.svg",
+      "parts": [
+        {
+          "index": 1,
+          "node_position": 1,
+          "sku": "DEMO-001",
+          "name": "Тестовая деталь №1 (заглушка)",
+          "qty_in_node": 2,
+          "price_rub": 1500,
+          "price_on_request": false,
+          "availability": "В наличии",
+          "in_stock": true
+        },
+        {
+          "index": 2,
+          "node_position": 2,
+          "sku": "DEMO-002",
+          "name": "Тестовая деталь №2 (заглушка)",
+          "qty_in_node": 1,
+          "price_rub": null,
+          "price_on_request": true,
+          "availability": "Под заказ",
+          "in_stock": false
+        }
+      ]
+    }
+  ]
+}
