@@ -66,44 +66,73 @@ class ZipPackImporter(
             extractZip(zipFile, stagingDir)
 
             val children = stagingDir.listFiles()?.filter { !it.name.startsWith("__MACOSX") } ?: emptyList()
-            val packRoot = if (children.size == 1 && children[0].isDirectory && File(children[0], "catalog.json").exists()) {
+            val packRoot = if (children.size == 1 && children[0].isDirectory &&
+                !File(children[0], "bundle_manifest.json").exists() &&
+                !File(children[0], "catalog.json").exists()
+            ) {
                 children[0]
             } else {
                 stagingDir
             }
 
-            val manifestFile = File(packRoot, "manifest.json")
-            val manifestObj = if (manifestFile.exists()) {
-                JSONObject(manifestFile.readText(Charsets.UTF_8))
-            } else {
-                JSONObject()
+            val bundleFile = File(packRoot, "bundle_manifest.json")
+            if (bundleFile.exists()) {
+                val bundleObj = JSONObject(bundleFile.readText(Charsets.UTF_8))
+                val packsArr = bundleObj.optJSONArray("packs")
+                require(packsArr != null && packsArr.length() > 0) { "Пакет-сборка не содержит каталогов" }
+
+                val installedTitles = mutableListOf<String>()
+                for (i in 0 until packsArr.length()) {
+                    val pObj = packsArr.optJSONObject(i) ?: continue
+                    val relPath = pObj.optString("path").takeIf { it.isNotBlank() } ?: continue
+                    val subDir = File(packRoot, relPath)
+                    if (subDir.exists() && subDir.isDirectory) {
+                        val title = installSinglePackDir(subDir, pObj.optString("pack_id"))
+                        installedTitles.add(title)
+                    }
+                }
+                require(installedTitles.isNotEmpty()) { "Не удалось установить ни один каталог из сборки" }
+                repository.markFirstRealUpdateCompletedAndRemoveDemo()
+                return "Загружено каталогов (${installedTitles.size}): ${installedTitles.joinToString(", ")}"
             }
 
-            val catalogRel = manifestObj.optString("catalog_file").takeIf { it.isNotBlank() } ?: "catalog.json"
-            val catalogFile = File(packRoot, catalogRel)
-            require(catalogFile.exists()) { "В архиве не найден $catalogRel" }
-
-            val catalogObj = JSONObject(catalogFile.readText(Charsets.UTF_8))
-            val rawId = manifestObj.optString("pack_id")
-                .ifBlank { catalogObj.optString("model") }
-                .ifBlank { "pack_${System.currentTimeMillis()}" }
-            val packId = sanitizeId(rawId)
-
-            val targetDir = File(repository.getPacksRoot(), packId)
-            if (targetDir.exists()) {
-                targetDir.deleteRecursively()
-            }
-            copyDirectory(packRoot, targetDir)
-            normalizeSchemePaths(targetDir, catalogRel)
+            val title = installSinglePackDir(packRoot, null)
             repository.markFirstRealUpdateCompletedAndRemoveDemo()
-
-            val title = manifestObj.optString("model")
-                .ifBlank { catalogObj.optString("model") }
-                .ifBlank { packId }
             return "Загружен каталог: $title"
         } finally {
             stagingDir.deleteRecursively()
         }
+    }
+
+    private fun installSinglePackDir(packRoot: File, fallbackId: String?): String {
+        val manifestFile = File(packRoot, "manifest.json")
+        val manifestObj = if (manifestFile.exists()) {
+            JSONObject(manifestFile.readText(Charsets.UTF_8))
+        } else {
+            JSONObject()
+        }
+
+        val catalogRel = manifestObj.optString("catalog_file").takeIf { it.isNotBlank() } ?: "catalog.json"
+        val catalogFile = File(packRoot, catalogRel)
+        require(catalogFile.exists()) { "В папке пакета не найден $catalogRel" }
+
+        val catalogObj = JSONObject(catalogFile.readText(Charsets.UTF_8))
+        val rawId = manifestObj.optString("pack_id")
+            .ifBlank { fallbackId ?: "" }
+            .ifBlank { catalogObj.optString("model") }
+            .ifBlank { "pack_${System.currentTimeMillis()}" }
+        val packId = sanitizeId(rawId)
+
+        val targetDir = File(repository.getPacksRoot(), packId)
+        if (targetDir.exists()) {
+            targetDir.deleteRecursively()
+        }
+        copyDirectory(packRoot, targetDir)
+        normalizeSchemePaths(targetDir, catalogRel)
+
+        return manifestObj.optString("model")
+            .ifBlank { catalogObj.optString("model") }
+            .ifBlank { packId }
     }
 
     private fun normalizeSchemePaths(targetDir: File, catalogRel: String) {
